@@ -1,0 +1,100 @@
+-- Serviços
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", player.PlayerGui)
+ScreenGui.Name = "SpeedGui"
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 220, 0, 180)
+MainFrame.Position = UDim2.new(0.5, -110, 0.3, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Barra superior (drag para abrir/fechar)
+local TopBar = Instance.new("Frame", MainFrame)
+TopBar.Size = UDim2.new(1, 0, 0, 30)
+TopBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+
+local Title = Instance.new("TextLabel", TopBar)
+Title.Size = UDim2.new(1, 0, 1, 0)
+Title.Text = "Speed Menu (Arraste)"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+
+-- Conteúdo
+local Content = Instance.new("Frame", MainFrame)
+Content.Position = UDim2.new(0, 0, 0, 30)
+Content.Size = UDim2.new(1, 0, 1, -30)
+Content.BackgroundTransparency = 1
+
+-- Função para criar botões
+local function createButton(text, speed, posY)
+	local btn = Instance.new("TextButton", Content)
+	btn.Size = UDim2.new(0.9, 0, 0, 30)
+	btn.Position = UDim2.new(0.05, 0, 0, posY)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.BorderSizePixel = 0
+	btn.MouseButton1Click:Connect(function()
+		humanoid.WalkSpeed = speed
+	end)
+end
+
+-- Botões de velocidade
+createButton("WalkSpeed 16 (Normal)", 16, 10)
+createButton("WalkSpeed 30", 30, 50)
+createButton("WalkSpeed 50", 50, 90)
+createButton("WalkSpeed 100", 100, 130)
+
+-- Sistema de abrir/fechar arrastando
+local aberto = true
+local startPos
+local startInput
+
+TopBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		startPos = MainFrame.Position
+		startInput = input.Position
+	end
+end)
+
+TopBar.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		local delta = input.Position.Y - startInput.Y
+		
+		if delta > 50 and aberto then
+			-- Fechar
+			Content.Visible = false
+			MainFrame:TweenSize(
+				UDim2.new(0, 220, 0, 30),
+				Enum.EasingDirection.Out,
+				Enum.EasingStyle.Quad,
+				0.25,
+				true
+			)
+			aberto = false
+		
+		elseif delta < -50 and not aberto then
+			-- Abrir
+			Content.Visible = true
+			MainFrame:TweenSize(
+				UDim2.new(0, 220, 0, 180),
+				Enum.EasingDirection.Out,
+				Enum.EasingStyle.Quad,
+				0.25,
+				true
+			)
+			aberto = true
+		end
+	end
+end)
